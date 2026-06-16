@@ -1,43 +1,39 @@
 <template>
-  <q-page class="row items-center justify-evenly">
-    <example-component
-      title="Example component"
-      active
-      :todos="todos"
-      :meta="meta"
-    ></example-component>
+  <q-page class="q-pa-md">
+    <SearchBar class="q-mb-lg" @search="filterCharacters" />
+    <CharacterList :characters="filtered" />
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import type { Todo, Meta } from 'components/models';
-import ExampleComponent from 'components/ExampleComponent.vue';
+import { ref, onMounted } from 'vue'
+import axios from 'axios'
+import SearchBar from '../components/SearchBar.vue'
+import CharacterList from '../components/CharacterList.vue'
 
-const todos = ref<Todo[]>([
-  {
-    id: 1,
-    content: 'ct1',
-  },
-  {
-    id: 2,
-    content: 'ct2',
-  },
-  {
-    id: 3,
-    content: 'ct3',
-  },
-  {
-    id: 4,
-    content: 'ct4',
-  },
-  {
-    id: 5,
-    content: 'ct5',
-  },
-]);
+interface Character {
+  id: number
+  name: string
+  image: string
+  race: string
+}
 
-const meta = ref<Meta>({
-  totalCount: 1200,
-});
+const characters = ref<Character[]>([])
+const filtered = ref<Character[]>([])
+
+onMounted(async () => {
+  const res = await axios.get('https://dragonball-api.com/api/characters?limit=58')
+  characters.value = res.data.items
+  filtered.value = res.data.items
+})
+
+function filterCharacters(query: string) {
+  if (!query) {
+    filtered.value = characters.value
+  } else {
+    filtered.value = characters.value.filter(c =>
+      c.name.toLowerCase().includes(query.toLowerCase())
+    )
+  }
+}
 </script>
